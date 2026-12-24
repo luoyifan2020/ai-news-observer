@@ -1,9 +1,9 @@
 "use strict";
 
 const watchDialog = document.querySelector('#watch-dialog');
-const watchState = {tab: 'channels', days: '7', data: null, saving: false};
+const watchState = {tab: 'quick', days: '7', data: null, saving: false};
 const watchModes = {feed:'RSS / Atom', site:'受支持的公开站点', bookmark:'网页书签', literature:'Europe PMC 检索', arxiv:'arXiv 检索', trials:'ClinicalTrials.gov 检索'};
-const watchTabs = {channels:'采集信源', topics:'关注领域', media:'媒体观察', runs:'调度与记录'};
+const watchTabs = {quick:'快速订阅', channels:'采集信源', topics:'关注领域', media:'媒体观察', runs:'调度与记录'};
 
 function watchOptions(entries, selected) {
   return entries.map(([value, name]) => `<option value="${esc(value)}" ${value === selected ? 'selected' : ''}>${esc(name)}</option>`).join('');
@@ -21,12 +21,13 @@ async function sourcesView(version) {
   const running = data.runs.some(run => run.status === '运行中');
   const tabs = Object.entries(watchTabs).map(([id, label]) =>
     `<button class="button ${id === watchState.tab ? 'is-selected' : ''}" data-watch="tab" data-tab="${id}" aria-pressed="${id === watchState.tab}">${label}</button>`).join('');
-  const panels = {channels: watchChannels, topics: watchTopics, media: () => watchMedia(scan), runs: watchRuns};
-  screen.innerHTML = heading('信源与采集', `${num(data.active.length)} 个采集通道可用 · ${num(data.profile.topics.filter(t => t.enabled).length)} 个领域已启用`,
+  const panels = {quick: quickSubscriptions, channels: watchChannels, topics: watchTopics, media: () => watchMedia(scan), runs: watchRuns};
+  screen.innerHTML = heading('信源与采集', `${num(data.active.length)} 个通道已就绪 · ${num(data.profile.topics.filter(t => t.enabled).length)} 个领域已启用`,
     `<div class="watch-actions"><button class="button button-outline" data-view="help">帮助</button>
     <select id="collect-days" aria-label="手动采集范围" ${running ? 'disabled' : ''}>${watchOptions(['3','7','14','30'].map(days => [days, `近 ${days} 天`]), watchState.days)}</select>
     <button class="button button-primary" data-action="collect" ${running || !data.active.length ? 'disabled' : ''}>${running ? '采集进行中' : '开始采集'}</button></div>`)
     + `<nav class="watch-tabs" aria-label="信源设置">${tabs}</nav>` + panels[watchState.tab](data);
+  if (watchState.tab === 'quick') bindSubscriptions(data.profile);
   if (running && watchState.tab === 'runs') state.polling = setTimeout(render, 2500);
 }
 
@@ -116,11 +117,12 @@ function watchRuns(data) {
 function helpView() {
   screen.innerHTML = heading('使用帮助') + `<div class="help-grid">
     <section class="panel pad help-first"><h2>第一次使用</h2><ol>
-      <li>在 Windows 安装 Python 3.10 或更新版本。解压整个工具包，再双击 <code>Start-AINews.cmd</code>。</li>
-      <li>可以直接用预设。在「关注领域」编辑中英文关键词，在「采集信源」启停信源或从「信源模板」添加。</li>
+      <li>打开「快速订阅」，选一个方向，或自己勾选领域和信源。</li>
+      <li>想少看一些内容？在「排除任意一个词」填入招聘、活动报名等，点「保存订阅」。</li>
       <li>选采集范围，点「开始采集」。在「调度与记录」查看新增量和信源结果，再到「资讯总览」或「每日报告」。</li>
     </ol><div class="watch-actions">
-      <button class="button button-primary" data-watch="tab" data-tab="channels">采集信源</button>
+      <button class="button button-primary" data-watch="tab" data-tab="quick">快速订阅</button>
+      <button class="button button-outline" data-watch="tab" data-tab="channels">采集信源</button>
       <button class="button button-outline" data-watch="tab" data-tab="topics">关注领域</button>
       <button class="button button-outline" data-watch="tab" data-tab="runs">调度与记录</button>
     </div></section>
@@ -288,6 +290,8 @@ async function watchClick(button) {
   const {data} = watchState;
   const channel = data?.profile.channels.find(c => c.id === id);
   const topic = data?.profile.topics.find(t => t.id === id);
+  if (action === 'import') return document.querySelector('#subscriptions-file').click();
+  if (action === 'export') return exportSubscriptions(data.profile);
   if (action === 'tab') {
     watchState.tab = tab;
     await go('sources');
@@ -303,18 +307,18 @@ async function watchClick(button) {
     openChannelEditor(undefined, {type:'bookmark', name:row.name, url:row.url, category:row.source_type, tier:row.tier || '媒体转述'});
   } else if (action === 'check-feed') await checkFeed(button);
   else if (action === 'toggle-channel' || action === 'toggle-topic') {
-    const key = channel ? 'channels' : 'topics';
+    const key = action.endsWith('-channel') ? 'channels' : 'topics';
     await saveWatch(profile => {
       const target = profile[key].find(row => row.id === id);
       target.enabled = !target.enabled;
     });
   } else if (action === 'delete-channel' || action === 'delete-topic') {
-    if (topic && data.profile.channels.some(c => c.topic === id)) {
+    if (action === 'delete-topic' && data.profile.channels.some(c => c.topic === id)) {
       throw new Error('这个领域关联了信源。请先修改这些信源的关联领域，或移除它们。');
     }
-    if (!window.confirm(`移除「${(channel || topic).name}」的配置？`)) return;
+    if (!window.confirm(`移除「${(action === 'delete-topic' ? topic : channel).name}」的配置？`)) return;
     await saveWatch(profile => {
-      const key = channel ? 'channels' : 'topics';
+      const key = action.endsWith('-channel') ? 'channels' : 'topics';
       profile[key] = profile[key].filter(row => row.id !== id);
     });
   }
@@ -325,6 +329,7 @@ function watchWords(value) {
 }
 
 async function watchSubmit(form, fields) {
+  if (form.id === 'watch-quick-form') return saveSubscriptions(form);
   const id = form.dataset.id || crypto.randomUUID();
   const replace = (rows, value) => {
     const index = rows.findIndex(row => row.id === value.id);

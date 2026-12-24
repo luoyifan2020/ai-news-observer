@@ -344,3 +344,25 @@ dialog::backdrop { background: #14254082; }
   .pad { padding: 12px; }
   .titlebar { margin-bottom: 15px; }
 }
+
+#watch-quick-form { display: grid; gap: 12px; }
+#watch-quick-form .section-heading { margin: 0; }
+#watch-quick-form .subtle { font-size: 12px; }
+#watch-quick-form fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
+#watch-quick-form legend { padding: 0; margin-bottom: 7px; font-weight: 700; }
+.sub-presets, .sub-filters { display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sub-preset { display: grid; gap: 3px; padding: 12px; text-align: left; background: var(--accent-bg); color: var(--accent-deep); border: 1px solid transparent; border-radius: 8px; }
+.sub-preset:hover { border-color: var(--accent); }
+.sub-preset small { color: var(--subtle); }
+.sub-choice { display: flex; gap: 6px; align-items: center; padding: 5px 9px; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; border-radius: 6px; border: 1px solid var(--line); }
+.sub-choice:has(:checked) { border-color: #cbdaf9; color: var(--accent-deep); background: #f6f9ff; }
+.sub-choice input { margin: 0; accent-color: var(--accent); }
+.sub-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sub-filters label { display: grid; gap: 6px; font-weight: 650; }
+.sub-filters input { color: var(--ink); min-width: 0; font-weight: 400; padding: 8px 10px; border: 1px solid #cbd4e2; border-radius: 6px; }
+.sub-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.sub-footer output { color: var(--accent-deep); font-weight: 650; }
+@media (max-width: 780px) {
+  .sub-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sub-filters { grid-template-columns: 1fr; }
+}

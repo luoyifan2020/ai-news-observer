@@ -191,7 +191,7 @@ async function overviewView(version) {
   if (!o.total) {
     screen.innerHTML = heading('资讯总览', description) + `<section class="panel pad"><h2>开始建立你的资讯库</h2>
       <p class="subtle watch-intro">选择关注领域和信源，采集第一批资讯。</p><div class="watch-actions">
-      <button class="button button-primary" data-view="sources">设置信源</button><button class="button button-outline" data-view="help">使用帮助</button></div></section>`;
+      <button class="button button-primary" data-watch="tab" data-tab="quick">快速订阅</button><button class="button button-outline" data-view="help">使用帮助</button></div></section>`;
     return;
   }
   const firstHand = o.total ? Math.round(o.verified / o.total * 100) : 0;
@@ -418,7 +418,7 @@ function runInfo(run) {
     ${result.error || result.report_error ? `<p class="error">${esc(result.error || result.report_error)}</p>` : ''}
     ${result.note ? `<p class="subtle">${esc(result.note)}</p>` : ''}
     ${(result.channels || []).map(c => `<div class="run-entry"><div><strong>${esc(c.name)} · ${esc(c.topic)}</strong>
-      <p class="${c.error ? 'error' : 'subtle'}">${esc(c.error || `${num(c.hits)} 条命中 · ${num(c.added)} 条新增`)}</p>
+      <p class="${c.error ? 'error' : 'subtle'}">${esc(c.error || `${num(c.hits)} 条命中 · ${num(c.added)} 条新增 · 订阅过滤 ${num(c.filtered)} 条`)}</p>
       ${c.note ? `<p class="subtle">${esc(c.note)}</p>` : ''}</div></div>`).join('')}</details>`;
 }
 
