@@ -1,0 +1,47 @@
+[
+  {
+    "title": "通义千问发布 Qwen3",
+    "event_day": "2025-04-29",
+    "topic": "AI 公司动态",
+    "source": "Qwen 官方博客",
+    "tier": "一手发布",
+    "url": "https://qwenlm.github.io/blog/qwen3/",
+    "summary": "通义千问团队介绍 Qwen3 系列模型，以及面向不同任务的思考和非思考模式。"
+  },
+  {
+    "title": "Introducing deep research",
+    "event_day": "2025-02-02",
+    "topic": "AI 公司动态",
+    "source": "OpenAI",
+    "tier": "一手发布",
+    "url": "https://openai.com/index/introducing-deep-research/",
+    "summary": "OpenAI 在 ChatGPT 中推出 deep research，用于检索和整理多来源资料，生成带引用的研究说明。"
+  },
+  {
+    "title": "DeepSeek 发布 DeepSeek-R1",
+    "event_day": "2025-01-20",
+    "topic": "AI 公司动态",
+    "source": "DeepSeek API 文档",
+    "tier": "一手发布",
+    "url": "https://api-docs.deepseek.com/zh-cn/news/news250120",
+    "summary": "DeepSeek 公布推理模型 DeepSeek-R1、相关模型权重和 API 使用入口。"
+  },
+  {
+    "title": "AlphaFold 3 predicts biomolecular interactions",
+    "event_day": "2024-05-08",
+    "topic": "AI for Science",
+    "source": "Nature 论文",
+    "tier": "一手发布",
+    "url": "https://www.nature.com/articles/s41586-024-07487-w",
+    "summary": "AlphaFold 3 论文介绍了对多类生物分子及其相互作用的结构预测，并报告了评估结果。"
+  },
+  {
+    "title": "Large language models encode clinical knowledge",
+    "event_day": "2023-07-12",
+    "topic": "AI医疗",
+    "source": "Nature 论文",
+    "tier": "一手发布",
+    "url": "https://www.nature.com/articles/s41586-023-06291-2",
+    "summary": "论文使用医学问答数据评估大语言模型，并讨论回答质量、局限性与人工评估。"
+  }
+]

@@ -1,0 +1,55 @@
+{
+  "topics": [
+    {"id":"science","name":"AI for Science","enabled":true,"keywords":["scientific discovery","protein design","materials discovery","scientific machine learning","autonomous laboratory","AI4S","材料发现","自主实验室","蛋白质设计","科学发现","工业仿真"]},
+    {"id":"drug","name":"AI制药","enabled":true,"keywords":["drug discovery","drug design","drug repurposing","medicinal chemistry","drug development","molecular docking","AI制药","AI药物发现","分子设计","新药研发","候选药物","药物筛选"]},
+    {"id":"health","name":"AI医疗","enabled":true,"keywords":["clinical validation","medical imaging","clinical decision support","diagnostic accuracy","medical device","AI医疗","医疗影像","临床决策","辅助诊断","辅助筛查","医疗器械","AI诊疗","影像诊断","手术机器人"]},
+    {"id":"companies","name":"AI 公司动态","enabled":true,"keywords":["OpenAI","DeepMind","Anthropic","NVIDIA","DeepSeek","Qwen","通义千问","阶跃星辰","生成式人工智能","大模型","foundation model","model release","人工智能","具身智能","智能体","算力","火山引擎"]},
+    {"id":"biotech","name":"生物科技与药企","enabled":true,"keywords":["biotech","biopharma","pharma","clinical trial","FDA approval","drug pipeline","生物科技","药企","管线","临床试验","药品审批","医药融资"]}
+  ],
+  "channels": [
+    {"id":"epmc-science","name":"Europe PMC · AI科研","type":"literature","topic":"science","category":"论文与试验","enabled":true,"match":true,"ai":true,"tier":"一手发布"},
+    {"id":"epmc-drug","name":"Europe PMC · AI制药","type":"literature","topic":"drug","category":"论文与试验","enabled":true,"match":true,"ai":true,"tier":"一手发布"},
+    {"id":"epmc-health","name":"Europe PMC · AI医疗","type":"literature","topic":"health","category":"论文与试验","enabled":true,"match":true,"ai":true,"tier":"一手发布"},
+    {"id":"arxiv-science","name":"arXiv · AI科研","type":"arxiv","topic":"science","category":"论文与试验","enabled":true,"match":true,"ai":true,"tier":"论文预印本"},
+    {"id":"trials-health","name":"ClinicalTrials.gov · AI医疗","type":"trials","topic":"health","category":"论文与试验","enabled":true,"match":true,"ai":true,"tier":"监管原文"},
+    {"id":"openai","name":"OpenAI News","url":"https://openai.com/news/rss.xml","type":"feed","topic":"companies","category":"国际 AI 公司","enabled":true,"match":false,"ai":false,"tier":"一手发布"},
+    {"id":"deepmind","name":"Google DeepMind","url":"https://deepmind.google/blog/rss.xml","type":"feed","topic":"companies","category":"国际 AI 公司","enabled":true,"match":false,"ai":false,"tier":"一手发布"},
+    {"id":"nvidia","name":"NVIDIA 博客","url":"https://blogs.nvidia.com/feed/","type":"feed","topic":"companies","category":"国际 AI 公司","enabled":true,"match":false,"ai":false,"tier":"一手发布"},
+    {"id":"qwen","name":"Qwen 官方博客","url":"https://qwenlm.github.io/blog/index.xml","type":"feed","topic":"companies","category":"国内 AI 公司","enabled":true,"match":false,"ai":false,"tier":"一手发布"},
+    {"id":"techcrunch-ai","name":"TechCrunch · AI","url":"https://techcrunch.com/category/artificial-intelligence/feed/","type":"feed","topic":"companies","category":"国际科技媒体","enabled":true,"match":false,"ai":false,"tier":"媒体转述"},
+    {"id":"bpdive","name":"BioPharma Dive","url":"https://www.biopharmadive.com/feeds/news/","type":"feed","topic":"biotech","category":"国际行业媒体","enabled":true,"match":false,"ai":false,"tier":"媒体转述"},
+    {"id":"stat","name":"STAT","url":"https://www.statnews.com/feed/","type":"feed","topic":"","category":"国际行业媒体","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"qbitai","name":"量子位","url":"https://www.qbitai.com/feed","type":"feed","topic":"companies","category":"中文科技媒体","enabled":true,"match":false,"ai":false,"tier":"媒体转述"},
+    {"id":"leiphone","name":"雷峰网","url":"https://www.leiphone.com/feed","type":"feed","topic":"","category":"中文科技媒体","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"qianfanghub","name":"千方医数集","url":"https://www.qianfanghub.com/rss.xml","type":"feed","topic":"","category":"中文医药媒体","enabled":true,"match":true,"ai":false,"tier":"媒体转述"}
+  ],
+  "subscriptions": [
+    {"id":"xtalpi-feed","name":"晶泰科技官网","url":"https://www.xtalpi.com/feed/","type":"feed","topic":"drug","category":"公司公告","enabled":true,"match":false,"ai":false,"tier":"一手发布"},
+    {"id":"nature-mi","name":"Nature Machine Intelligence","url":"https://www.nature.com/natmachintell.rss","type":"feed","topic":"science","category":"期刊原文","enabled":true,"match":false,"ai":false,"tier":"一手发布"},
+    {"id":"npj-dm","name":"npj Digital Medicine","url":"https://www.nature.com/npjdigitalmed.rss","type":"feed","topic":"health","category":"期刊原文","enabled":true,"match":false,"ai":false,"tier":"一手发布"},
+    {"id":"fda-press","name":"美国 FDA · 新闻稿","url":"https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml","type":"feed","topic":"biotech","category":"监管","enabled":true,"match":true,"ai":false,"tier":"监管原文"},
+    {"id":"hk-finance","name":"香港政府新聞網 · 財經","url":"https://www.news.gov.hk/tc/categories/finance/html/articlelist.rss.xml","type":"feed","topic":"companies","category":"香港官方资讯","enabled":true,"match":true,"ai":false,"tier":"一手发布"},
+    {"id":"mit-tech-ai","name":"MIT Technology Review · AI","url":"https://www.technologyreview.com/topic/artificial-intelligence/feed/","type":"feed","topic":"","category":"国际科技媒体","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"ema-news","name":"欧洲药品管理局 · 新闻","url":"https://www.ema.europa.eu/en/news.xml","type":"feed","topic":"biotech","category":"监管","enabled":true,"match":true,"ai":false,"tier":"监管原文"},
+    {"id":"deepseek","name":"DeepSeek 更新公告","url":"https://api-docs.deepseek.com/zh-cn/updates/","type":"site","site":"deepseek-updates","topic":"companies","category":"国内 AI 公司","enabled":true,"match":false,"ai":false,"tier":"一手发布"},
+    {"id":"vcbeat","name":"动脉网","url":"https://www.vbdata.cn/","type":"site","site":"vcbeat-home","topic":"","category":"中文医药媒体","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"bioon","name":"生物谷","url":"https://news.bioon.com/","type":"site","site":"bioon-home","topic":"","category":"中文医药媒体","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"yaozh","name":"药智网","url":"https://news.yaozh.com/","type":"site","site":"yaozh-home","topic":"","category":"中文医药媒体","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"cde","name":"国家药监局药审中心","url":"https://www.cde.org.cn/","type":"site","site":"cde-home","topic":"drug","category":"国内监管","enabled":true,"match":false,"ai":false,"tier":"监管原文"},
+    {"id":"scmp","name":"南华早报 · 科技","url":"https://www.scmp.com/tech","type":"site","site":"scmp-index","topic":"","category":"港媒","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"rthk","name":"香港电台 · 新闻","url":"https://news.rthk.hk/rthk/ch/","type":"site","site":"rthk-index","topic":"","category":"港媒","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"bydrug","name":"医药魔方 ByDrug","url":"https://bydrug.pharmcube.com/","type":"site","site":"bydrug-index","topic":"","category":"中文医药媒体","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"36kr-research","name":"36氪 · AI医疗与科研","url":"https://36kr.com/","type":"site","site":"36kr-research-index","topic":"","category":"中文科技媒体","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"businesswire","name":"Business Wire · 医药与 AI","url":"https://www.businesswire.com/","type":"site","site":"businesswire-index","topic":"","category":"公司新闻稿索引","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"drughunter","name":"Drug Hunter · 药物发现","url":"https://drughunter.com/rss.xml","type":"feed","topic":"drug","category":"国际医药媒体","enabled":true,"match":true,"ai":false,"tier":"媒体转述"},
+    {"id":"ema-human-opinions","name":"欧洲药品管理局 · 人用新药审评","url":"https://www.ema.europa.eu/en/new-human-medicine-new.xml","type":"feed","topic":"biotech","category":"监管","enabled":true,"match":false,"ai":false,"tier":"监管原文"}
+  ],
+  "bookmarks": [
+    {"id":"hkfp","name":"Hong Kong Free Press","url":"https://hongkongfp.com/","category":"港媒","tier":"媒体转述"},
+    {"id":"anthropic","name":"Anthropic 新闻","url":"https://www.anthropic.com/news","category":"国际 AI 公司","tier":"一手发布"},
+    {"id":"recursion","name":"Recursion 投资者关系","url":"https://ir.recursion.com/news-releases","category":"Biotech 与药企","tier":"一手发布"},
+    {"id":"novartis","name":"Novartis 新闻公告","url":"https://www.novartis.com/news","category":"Biotech 与药企","tier":"一手发布"},
+    {"id":"fda","name":"美国 FDA 医疗器械数据库","url":"https://www.accessdata.fda.gov/","category":"监管","tier":"监管原文"},
+    {"id":"ema","name":"EMA 药品数据库","url":"https://www.ema.europa.eu/en/medicines","category":"监管","tier":"监管原文"}
+  ]
+}
