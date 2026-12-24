@@ -1,2 +1,2 @@
 * text=auto
-*.cmd text eol=crlf
+*.cmd -text whitespace=cr-at-eol

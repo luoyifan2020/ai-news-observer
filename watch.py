@@ -26,10 +26,12 @@ class ProfileConflict(ValueError):
 
 
 def profile(library, db):
-    return library.setting(db, SETTING, {
+    config = library.setting(db, SETTING, {
         'revision': 0, 'topics': DEFAULTS['topics'], 'channels': DEFAULT_CHANNELS,
         'organization': {'name': '', 'aliases': [], 'keywords': []},
     })
+    config.setdefault('filters', {'include': [], 'exclude': []})
+    return config
 
 
 def label(value, limit, field, required=True):
@@ -96,7 +98,11 @@ def save_profile(library, db, body):
     organization = body.get('organization')
     if not isinstance(organization, dict):
         raise ValueError('机构观察配置无效。')
+    filters = body.get('filters', current['filters'])
+    if not isinstance(filters, dict):
+        raise ValueError('订阅筛选配置无效。')
     saved = {'revision': current['revision']+1, 'topics': topics, 'channels': sources,
+             'filters': {key: keywords(filters.get(key)) for key in ('include', 'exclude')},
              'organization': {'name': label(organization.get('name', ''), 80, '机构名称', required=False),
                               'aliases': keywords(organization.get('aliases', [])),
                               'keywords': keywords(organization.get('keywords', []))}}
@@ -113,7 +119,7 @@ def plan(config):
         domains = [enabled[topic]] if topic in enabled else list(enabled.values()) if not topic else []
         if domains and (channel['type'] in ('feed', 'site') and not channel['match'] or any(t['keywords'] for t in domains)):
             yield {**channel, 'url':API_SOURCES.get(channel['type']) or channel['url'],
-                   'topics':domains, 'topic':domains[0]['name'] if topic else '多个领域'}
+                   'filters': config.get('filters', {}), 'topics':domains, 'topic':domains[0]['name'] if topic else '多个领域'}
 
 
 def historical_directory(db):

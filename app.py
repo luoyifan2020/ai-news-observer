@@ -26,6 +26,7 @@ DEFAULT_DB = ROOT / 'data' / 'news.sqlite3'
 DEMO_DB = ROOT / 'data' / 'demo.sqlite3'
 ASSETS = {'/': ('index.html', 'text/html'), '/index.html': ('index.html', 'text/html'),
           '/app.js': ('app.js', 'text/javascript'), '/relation-graph.js': ('relation-graph.js', 'text/javascript'),
+          '/subscriptions.js': ('subscriptions.js', 'text/javascript'),
           '/watch.js': ('watch.js', 'text/javascript'),
           '/styles.css': ('styles.css', 'text/css')}
 
@@ -384,7 +385,8 @@ def main():
         print(f'AI 资讯看板已启动 http://127.0.0.1:{server.server_port}', flush=True)
         if args.open_browser:
             import webbrowser
-            threading.Thread(target=webbrowser.open, args=(f'http://127.0.0.1:{server.server_port}/#help',), daemon=True).start()
+            page = 'overview' if args.demo else 'help'
+            threading.Thread(target=webbrowser.open, args=(f'http://127.0.0.1:{server.server_port}/#{page}',), daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:

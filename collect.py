@@ -1,6 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
-from itertools import islice
 import json
 import re
 from urllib.parse import urlencode, urlsplit
@@ -133,24 +132,46 @@ def published_items(items, channel, start, end, evidence=None):
 def poll_channel(channel, start, end):
     reader = {'literature': europe_pmc, 'arxiv': arxiv, 'trials': clinical_trials, 'feed':rss, 'site':web}[channel['type']]
     result = {key: channel[key] for key in ('id', 'name', 'topic', 'type')}
+    result['filtered'] = 0
+
     try:
         try:
-            records = select_records(reader(channel, start, end), start, end, allow_undated=channel['type'] == 'feed')
+            records = select_records(reader(channel, start, end), start, end, allow_undated=channel['type'] == 'feed',
+                                     filters=channel.get('filters'), stats=result)
         except (OSError, ElementTree.ParseError):
             if channel['type'] != 'arxiv':
                 raise
             fallback = {**channel, 'url':ARXIV_RSS, 'name':'arXiv', 'match':True, 'tier':'论文预印本'}
-            records = select_records(rss(fallback, start, end), start, end)
+            records = select_records(rss(fallback, start, end), start, end, filters=channel.get('filters'), stats=result)
             result['note'] = '检索接口暂不可用，本轮从官方 cs.LG 订阅取数。'
     except (OSError, ValueError, KeyError, TypeError, ElementTree.ParseError) as err:
         return {**result, 'error': str(err)[:240], 'hits': 0, 'added': 0, 'duplicates': 0}, []
     return {**result, 'error': '', 'hits': len(records), 'added': 0, 'duplicates': 0}, records
 
 
-def select_records(rows, start, end, *, allow_undated=False):
-    valid = (row for row in rows if row['title'] and safe_url(row['url']) and
-             ((start <= row['event_day'] <= end) if row['event_day'] else allow_undated))
-    return list(islice(valid, 30))
+def select_records(rows, start, end, *, allow_undated=False, filters=None, stats=None):
+    required = (filters or {}).get('include')
+    excluded = (filters or {}).get('exclude')
+    records = []
+    filtered = 0
+    for row in rows:
+        day = row['event_day']
+        if not row['title'] or not safe_url(row['url']):
+            continue
+        if not (start <= day <= end if day else allow_undated):
+            continue
+        if required or excluded:
+            content = f'{row["title"]}\n{row.get("summary") or ""}'
+            if ((required and not watch.hits(required, content)) or
+                    (excluded and watch.hits(excluded, content))):
+                filtered += 1
+                continue
+        records.append(row)
+        if len(records) == 30:
+            break
+    if stats is not None:
+        stats['filtered'] = filtered
+    return records
 
 
 def store_candidate(db, row):
