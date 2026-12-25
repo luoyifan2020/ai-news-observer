@@ -1,43 +1,13 @@
-# AI 资讯观察室 · AI News Observer
+# AI 资讯观察室 · Windows x64 免安装版 1.1.0
 
-**把你关心的 AI 发布、论文和行业动态，整理成一份能点回原文的本地日报。**
+[下载 AINewsObserver-Windows-x64.zip](https://github.com/luoyifan2020/ai-news-observer/raw/refs/heads/windows-v1.1.0/AINewsObserver-Windows-x64.zip) · [校验值](AINewsObserver-Windows-x64.zip.sha256) · [项目源码与使用指南](https://github.com/luoyifan2020/ai-news-observer/tree/main)
 
-想追踪 DeepSeek 和 Qwen 的更新，或只看 AI 制药论文？选好信源和关键词，采集后按事件浏览。有疑问，点开来源核对。默认功能只用 Python 标准库，无需注册、API Key 或安装模型。
+解压整个 ZIP，双击 AINewsObserver.exe。请保留同目录下的 app、runtime 两个文件夹。这个版本自带 Python 运行库，支持 Windows 10/11 x64。启动程序未签名。
 
-[下载 ZIP](https://github.com/luoyifan2020/ai-news-observer/archive/refs/heads/main.zip) · [首次使用与排错](首次使用.md) · [反馈问题或推荐信源](https://github.com/luoyifan2020/ai-news-observer/issues)
+首次可双击 Demo-AINews.cmd 查看历史样例。使用自己的订阅时，请保留启动窗口。按 Ctrl+C 退出。升级前关闭程序，备份 data 文件夹，解压到新目录后迁移。
 
-![快速订阅示例，勾选五个厂商源，保留 Agent 或智能体，排除招聘和活动报名](docs/subscriptions.png)
+在下载目录打开 PowerShell，查看校验值并与此分支的 .sha256 对照。
 
-## 第一次打开
-
-安装 [Python 3.10+](https://www.python.org/downloads/)，下载并**解压整个 ZIP**。Windows 安装 Python 时勾选 **Add Python to PATH**。
-
-| 想做什么 | Windows 双击 | macOS / Linux 在项目目录运行 |
-| --- | --- | --- |
-| 先看 5 条离线示例 | `Demo-AINews.cmd` | `python3 -X utf8 app.py --demo --port 8766 --open-browser` |
-| 开始自己的订阅 | `Start-AINews.cmd` | `python3 -X utf8 app.py --skip-import --open-browser` |
-
-演示库和正式库分开保存。试试在演示版搜索 `AlphaFold`，或到「每日报告」选择 `2025-04-29`，生成一份带 Qwen3 原文链接的日报。
-
-## 订到第一批资讯
-
-1. 打开 **信源与采集 → 快速订阅**，选「模型与产品」「科研与制药」或「医疗与生物科技」，再勾选想看的信源。
-2. 第一次建议留空筛选词。点 **保存订阅 → 近 7 天 → 开始采集**。
-3. 在「调度与记录」看各通道结果。到「资讯总览」按事件读，或到「每日报告」选择日期，生成并下载 Markdown。
-
-**例如，只追智能体更新**。选「模型与产品」，在「至少包含一个词」填 `Agent，Agents，智能体`，在「排除任意一个词」填 `招聘，活动报名`。新采集的标题或摘要命中任一包含词才保留，排除词优先。想加自己的 RSS，在「采集信源」点「添加信源」。
-
-![资讯总览演示，可按事件、报道、领域和信源浏览，并查看核实状态与证据链接](docs/overview.png)
-
-## 适合长期跟踪的用法
-
-- **少看重复报道**。同一事件的相关报道可合并浏览，也可切回逐条查看。区分一手发布、预印本、监管原文和媒体转述。
-- **带着问题读**。用「证据问答」检索本地记录，用「知识图谱」找关联术语，给重点资讯加笔记或跟踪日期。
-- **分享一套订阅**。导出 JSON，换电脑或交给同事导入。文件含信源和书签的完整地址，分享前请检查私人链接。
-- **每天自动采集**。在「调度与记录」保存北京时间。电脑需唤醒、联网并运行程序，可关闭浏览器。日报在本地查看。
-
-默认配置含 33 个采集通道，涵盖厂商、论文与试验检索、监管和媒体。实际覆盖取决于信源、网络和日期。部分条目只提供索引、标题或摘要，一手来源仍需核对原文。
-
-资料保存在本机 `data/`。采集会访问所选网站，检索类通道会发送相关领域关键词。默认采集、日报和问答无需模型。备份、升级及可选 Ollama 设置见[使用说明](首次使用.md)。
-
-代码与文档采用 [MIT 许可证](LICENSE)。[演示条目](demo_news.json)仅含简述和链接，原文权利归各发布者所有。
+```powershell
+Get-FileHash .\AINewsObserver-Windows-x64.zip -Algorithm SHA256
+```

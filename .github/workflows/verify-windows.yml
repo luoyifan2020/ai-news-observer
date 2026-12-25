@@ -1,0 +1,21 @@
+name: Verify portable Windows 1.1.0
+on:
+  push:
+    branches: [windows-v1.1.0]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify published ZIP and launch both databases
+        shell: pwsh
+        run: |
+          $archive = "AINewsObserver-Windows-x64.zip"
+          $expected = ((Get-Content "$archive.sha256" -Raw) -split " ")[0]
+          if ((Get-FileHash $archive).Hash -ne $expected) { throw "Checksum mismatch" }
+          python -X utf8 smoke_windows.py $archive --require-exe
