@@ -116,7 +116,7 @@ ANNOTATION_JOIN = '''LEFT JOIN annotations a ON a.news_id=n.id
                      LEFT JOIN drafts d ON d.news_id=n.id'''
 NEWS_JOIN = ANNOTATION_JOIN + ' LEFT JOIN event_members em ON em.news_id=n.id'
 NEWS_SELECT = '''n.id,n.title,n.event,n.event_day,n.added_day,n.source,n.tier,n.topic,
-                 n.verification,n.url,n.evidence,n.summary,n.origin,
+                 n.verification,n.url,n.evidence,n.summary,n.origin,n.raw AS _metadata,
                  COALESCE(a.favorite,0) favorite,COALESCE(a.research,0) research,a.follow_up,
                  COALESCE(d.state,n.publish_status) publish_status,
                  em.event_id,COALESCE(em.member_count,1) event_members,COALESCE(em.primary_link,0) primary_link'''
@@ -216,6 +216,8 @@ class Library:
             if self.setting(db, 'event_index') != GROUP_REVISION:
                 if not db.in_transaction:
                     db.execute('BEGIN IMMEDIATE')
+                db.execute("""UPDATE news SET tier='试验登记' WHERE tier='监管原文'
+                              AND source='ClinicalTrials.gov' AND url LIKE 'https://clinicaltrials.gov/study/%'""")
                 refresh_groups(db)
                 self.set_setting(db, 'event_index', GROUP_REVISION)
 
@@ -369,6 +371,12 @@ class Library:
         item['event_sources'] = [display_news(dict(row)) for row in db.execute(f'''SELECT {NEWS_SELECT}
             FROM news n {NEWS_JOIN} WHERE em.event_id=? ORDER BY em.priority DESC,n.added_day DESC,n.id''',
             (item['event_id'],))] if item['event_id'] else []
+        versions = {}
+        for source in sorted(item['event_sources'] or [item], key=lambda source: source.get('event_day') or ''):
+            for label in [*source['version_history'], source['version']]:
+                if label:
+                    versions[label] = None
+        item['version_history'] = list(versions)
         return item
 
     def overview(self, db):

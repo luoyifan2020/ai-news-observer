@@ -11,13 +11,13 @@ from urllib.parse import urlsplit
 
 _REVIEW = Path(__file__).with_name('event_groups.json').read_bytes()
 REVIEWED_GROUPS = json.loads(_REVIEW)
-GROUP_REVISION = '2-' + sha256(_REVIEW).hexdigest()
+GROUP_REVISION = '3-' + sha256(_REVIEW).hexdigest()
 
 PRIMARY_HOSTS = {
     'doi.org', 'arxiv.org', 'biorxiv.org', 'medrxiv.org', 'nature.com', 'science.org', 'cell.com',
     'clinicaltrials.gov', 'legendstar.com.cn', 'blog.google', 'openai.com', 'deepmind.google', 'xtalpi.com', 'news.gov.hk',
 }
-PRIMARY_TIERS = {'一手发布', '监管原文', '论文预印本'}
+PRIMARY_TIERS = {'一手发布', '监管原文', '论文预印本', '试验登记'}
 
 
 def title_key(text):
@@ -45,7 +45,7 @@ def evidence_rank(row):
 
 def refresh_groups(db):
     rows = {row['id']: row for row in db.execute('''SELECT id,title,event_day,fingerprint,
-            url,source,tier,verification FROM news''')}
+            url,source,tier,verification,raw FROM news''')}
     parents = {}
 
     def root(ident):
@@ -64,15 +64,26 @@ def refresh_groups(db):
             parents[root(ident)] = anchor
 
     by_title, by_fingerprint = defaultdict(list), defaultdict(list)
+    by_doi = defaultdict(list)
     for ident, row in rows.items():
+        # Match versions across dates only on explicit identifiers. Keep each source as a separate row.
+        raw = json.loads(row['raw'])
+        url = urlsplit(row['url'] or '')
+        doi = raw.get('published_doi') or raw.get('doi') or (
+            url.path.strip('/') if url.hostname in ('doi.org', 'dx.doi.org') else '')
+        if isinstance(doi, str) and re.fullmatch(r'10[.][0-9]{4,9}/[^\s]+', doi):
+            by_doi[doi.casefold()].append(ident)
         if not row['event_day']:
+            continue
+        if row['tier'] == '试验登记':
+            # Different registrations can use an identical public study title.
             continue
         key = title_key(row['title'])
         if len(key) >= 20:
             by_title[(row['event_day'], key)].append(ident)
         if row['fingerprint']:
             by_fingerprint[(row['event_day'], row['fingerprint'])].append(ident)
-    for pool in (by_title, by_fingerprint, REVIEWED_GROUPS):
+    for pool in (by_title, by_fingerprint, by_doi, REVIEWED_GROUPS):
         for members in pool.values():
             join(members)
 

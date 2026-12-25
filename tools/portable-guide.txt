@@ -1,0 +1,26 @@
+AI 资讯观察室  |  v1.1.0  |  Windows 10 / 11 x64 免安装版
+
+先把 ZIP 完整解压到文档等可写目录，保留 app 和 runtime 文件夹。
+双击 AINewsObserver.exe，默认浏览器会打开本地看板。无需单独安装 Python。
+
+第一次用
+1. 在「信源与采集」选一个方向和用途，先预览，确认订阅范围后应用。
+2. 选「近 7 天」并开始采集。需要联网，部分网站的访问可能会失败。
+3. 看每个通道的结果，点开感兴趣的标题核对原文。到「每日报告」选择日期导出。
+4. 按 Ctrl+C 退出。只关浏览器不会退出。定时采集需要电脑唤醒、联网且程序运行中。
+
+想先试一遍？双击 Demo-AINews.cmd，它会打开独立的历史样例库。
+可搜索 AlphaFold，或到「每日报告」生成 2025-04-29 的历史日报。
+离线可以看样例，点开外部链接和采集新内容时需要联网。
+
+排查与升级
+- 若浏览器未打开，复制启动窗口中的本机地址。正式版默认 http://127.0.0.1:8765/
+- 如端口已占用，先检查是否重复启动。也可在该目录的 PowerShell 中执行
+  .\AINewsObserver.exe --port 8770
+- 本机数据位于程序旁的 data 文件夹。先退出并备份整个 data 文件夹，再复制到解压好的新版目录。
+- 分享时只发送原始 ZIP。请勿分享个人的 data 文件夹，也不要只转发 EXE。
+- 本版启动程序未签名。请从项目主页下载并比对 ZIP 的 SHA256 校验值，保留系统安全防护。
+  在下载目录打开 PowerShell，运行 Get-FileHash .\AINewsObserver-Windows-x64.zip -Algorithm SHA256
+
+项目主页 https://github.com/luoyifan2020/ai-news-observer
+反馈问题 https://github.com/luoyifan2020/ai-news-observer/issues

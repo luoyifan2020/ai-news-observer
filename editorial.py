@@ -22,7 +22,7 @@ SOURCE_LIMIT = 27
 TOPIC_LABELS = {'AI for Science': 'AI 科研', 'AI for Biology': 'AI 生物学',
                 'AI医疗': 'AI 医疗', 'AI制药': 'AI 制药', '资本和投融资': '投融资'}
 SOURCE_GROUPS = {
-    'primary': ('一手发布', '论文预印本', '监管原文'),
+    'primary': ('一手发布', '论文预印本', '监管原文', '试验登记'),
     'media': ('媒体转述', '智库研报'),
     'social': ('社交转述',),
 }
@@ -172,7 +172,32 @@ def presentation(row):
 
 
 def display_news(row):
-    return {**row, **presentation(row)}
+    # Never expose the full workbook / source payload to list and report consumers.
+    raw = json.loads(row.pop('_metadata', '{}'))
+    parts = urlsplit(row.get('url') or '')
+    host = (parts.hostname or '').removeprefix('www.')
+    path = parts.path.strip('/')
+    identifier = raw.get('nct') or raw.get('doi') or raw.get('public_id') or row.get('identifier', '')
+    version = raw.get('version') or row.get('version', '')
+    if host == 'arxiv.org' and path.startswith('abs/'):
+        identifier = 'arXiv:' + re.sub(r'v[0-9]+$', '', path[4:])
+        suffix = re.search(r'v[0-9]+$', path)
+        version = version or ('预印本 ' + suffix.group() if suffix else '预印本')
+    elif host == 'clinicaltrials.gov' and path.startswith('study/'):
+        identifier = path.split('/')[1]
+        version = version or ('登记更新 ' + (row.get('event_day') or '')).strip()
+        if row.get('tier') == '监管原文':
+            row['tier'] = '试验登记'
+    elif host == 'doi.org':
+        identifier = path
+    if not version and row.get('tier') == '论文预印本':
+        version = '预印本'
+    if not version and raw.get('index') == 'Europe PMC':
+        version = '文献记录'
+    return {**row, **presentation(row), 'identifier': str(identifier), 'version': version,
+            'version_history': raw.get('version_history', row.get('version_history', [])),
+            'matched_words': raw.get('matched_words', row.get('matched_words', [])),
+            'channel_names': raw.get('channel_names', row.get('channel_names', []))}
 
 
 def searchable_text(row):

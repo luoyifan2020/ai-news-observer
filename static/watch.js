@@ -18,17 +18,19 @@ async function sourcesView(version) {
   const [data, scan] = await Promise.all([api('/api/sources'), watchState.tab === 'media' ? api('/api/media-scan') : null]);
   if (version !== state.version) return;
   watchState.data = data;
+  const first = data.bundles.first;
   const running = data.runs.some(run => run.status === '运行中');
   const tabs = Object.entries(watchTabs).map(([id, label]) =>
     `<button class="button ${id === watchState.tab ? 'is-selected' : ''}" data-watch="tab" data-tab="${id}" aria-pressed="${id === watchState.tab}">${label}</button>`).join('');
   const panels = {quick: quickSubscriptions, channels: watchChannels, topics: watchTopics, media: () => watchMedia(scan), runs: watchRuns};
-  screen.innerHTML = heading('信源与采集', `${num(data.active.length)} 个通道已就绪 · ${num(data.profile.topics.filter(t => t.enabled).length)} 个领域已启用`,
+  screen.innerHTML = heading('信源与采集', first ? '选择一个方向，预览后应用订阅。' : `${num(data.active.length)} 个通道已就绪 · ${num(data.profile.topics.filter(t => t.enabled).length)} 个领域已启用`,
     `<div class="watch-actions"><button class="button button-outline" data-view="help">帮助</button>
+    <a class="button button-outline" href="/sample.html" target="_blank" rel="noopener">样例日报 ↗</a>
     <select id="collect-days" aria-label="手动采集范围" ${running ? 'disabled' : ''}>${watchOptions(['3','7','14','30'].map(days => [days, `近 ${days} 天`]), watchState.days)}</select>
-    <button class="button button-primary" data-action="collect" ${running || !data.active.length ? 'disabled' : ''}>${running ? '采集进行中' : '开始采集'}</button></div>`)
-    + `<nav class="watch-tabs" aria-label="信源设置">${tabs}</nav>` + panels[watchState.tab](data);
+    <button class="button button-primary" data-action="collect" ${first || running || !data.active.length ? 'disabled' : ''}>${running ? '采集进行中' : first ? '请先应用订阅' : '开始采集'}</button></div>`)
+    + latestRun(data) + `<nav class="watch-tabs" aria-label="信源设置">${tabs}</nav>` + panels[watchState.tab](data);
   if (watchState.tab === 'quick') bindSubscriptions(data.profile);
-  if (running && watchState.tab === 'runs') state.polling = setTimeout(render, 2500);
+  if (running) followRun(version);
 }
 
 function watchChannels(data) {
@@ -117,9 +119,9 @@ function watchRuns(data) {
 function helpView() {
   screen.innerHTML = heading('使用帮助') + `<div class="help-grid">
     <section class="panel pad help-first"><h2>第一次使用</h2><ol>
-      <li>打开「快速订阅」，选一个方向，或自己勾选领域和信源。</li>
+      <li>在「快速订阅」选一个方向和用途，预览后应用模板。也可手动配置。</li>
       <li>想少看一些内容？在「排除任意一个词」填入招聘、活动报名等，点「保存订阅」。</li>
-      <li>选采集范围，点「开始采集」。在「调度与记录」查看新增量和信源结果，再到「资讯总览」或「每日报告」。</li>
+      <li>选采集范围，点「开始采集」。首屏可查看各通道状态，失败时可单独重试。点「每日报告」查看或导出。</li>
     </ol><div class="watch-actions">
       <button class="button button-primary" data-watch="tab" data-tab="quick">快速订阅</button>
       <button class="button button-outline" data-watch="tab" data-tab="channels">采集信源</button>
@@ -149,9 +151,9 @@ function helpView() {
       <li>采集、日报、媒体观察和默认问答使用公开信源和本地处理，消耗 0 个模型 token。可选的 Ollama 问答使用本机算力。</li>
     </ul></section>
     <section class="panel pad"><h2>启动遇到问题</h2><ul>
-      <li>提示找不到 Python 时，安装时勾选 <strong>Add Python to PATH</strong>，然后重新双击启动。</li>
+      <li>免安装版请先完整解压再双击 AINewsObserver.exe。源码版提示找不到 Python 时，安装时勾选 <strong>Add Python to PATH</strong>，然后重新双击启动。</li>
       <li>浏览器没有弹出时，复制启动窗口显示的地址。若已有看板在运行，就直接打开现有地址。</li>
-      <li>若端口 8765 被其他程序占用，在工具目录打开 PowerShell，运行 <code>.\\Start-AINews.cmd --port 8766</code>。</li>
+      <li>若端口 8765 被其他程序占用，在启动命令后加 <code>--port 8767</code>。</li>
     </ul><div class="watch-actions">${external('https://www.python.org/downloads/windows/','下载 Python')}</div></section>
   </div>`;
 }

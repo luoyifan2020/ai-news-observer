@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#221b27">
   <title>AI 资讯观察室</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/templates.css">
+  <script src="/status.js" defer></script>
   <script src="/relation-graph.js" defer></script>
   <script src="/subscriptions.js" defer></script>
   <script src="/watch.js" defer></script>
@@ -29,7 +31,7 @@
         <button data-view="sources"><span aria-hidden="true">◉</span>信源与采集</button>
         <button data-view="help"><span aria-hidden="true">?</span>使用帮助</button>
       </nav>
-      <div class="sidebar-foot"><i></i><span>本地资料库</span></div>
+      <div class="sidebar-foot"><i></i><span id="db-name">本地资料库 · 1.1.0</span></div>
     </aside>
     <main class="workspace">
       <header class="topbar">
@@ -59,7 +61,7 @@
       </div>
       <label data-bookmark-field hidden>从信源书签填充<select name="bookmark"></select></label>
       <div class="form-pair"><label>来源<input name="source" maxlength="120" placeholder="可留空，默认使用链接域名"></label>
-        <label>信源层级<select name="tier"><option>社交转述</option><option>媒体转述</option><option>一手发布</option><option>论文预印本</option><option>监管原文</option><option>智库研报</option></select></label></div>
+        <label>信源层级<select name="tier"><option>社交转述</option><option>媒体转述</option><option>一手发布</option><option>论文预印本</option><option>试验登记</option><option>监管原文</option><option>智库研报</option></select></label></div>
       <label>摘要<textarea name="summary" rows="4" maxlength="3000" placeholder="保存值得核实的事实"></textarea></label>
       <div class="dialog-actions"><button class="button button-primary" type="submit">保存线索</button></div>
     </form>

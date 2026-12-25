@@ -1,0 +1,500 @@
+{
+  "topics": [
+    {
+      "id": "agent",
+      "name": "智能体与开发工具",
+      "keywords": [
+        "AI agent",
+        "AI agents",
+        "agentic",
+        "tool use",
+        "function calling",
+        "multi-agent",
+        "computer use",
+        "coding agent",
+        "coding agents",
+        "智能体",
+        "工具调用"
+      ]
+    },
+    {
+      "id": "imaging",
+      "name": "医学影像",
+      "keywords": [
+        "medical imaging",
+        "medical image",
+        "radiology",
+        "radiomics",
+        "computed tomography",
+        "pathology image",
+        "whole slide",
+        "影像组学",
+        "医学影像",
+        "数字病理"
+      ]
+    },
+    {
+      "id": "ecg",
+      "name": "可穿戴与心电",
+      "keywords": [
+        "electrocardiogram",
+        "electrocardiography",
+        "ECG",
+        "wearable device",
+        "wearables",
+        "smartwatch",
+        "photoplethysmography",
+        "心电图",
+        "可穿戴"
+      ]
+    },
+    {
+      "id": "cell",
+      "name": "单细胞与空间组学",
+      "keywords": [
+        "single-cell",
+        "single cell",
+        "scRNA-seq",
+        "spatial transcriptomics",
+        "spatial omics",
+        "单细胞",
+        "空间组学",
+        "空间转录组"
+      ]
+    },
+    {
+      "id": "trial",
+      "name": "临床试验与验证",
+      "keywords": [
+        "clinical decision support",
+        "diagnostic accuracy",
+        "medical imaging",
+        "clinical validation",
+        "screening",
+        "临床验证",
+        "辅助诊断"
+      ]
+    },
+    {
+      "id": "protein",
+      "name": "蛋白质与结构预测",
+      "keywords": [
+        "protein structure",
+        "protein folding",
+        "protein language model",
+        "protein design",
+        "protein function prediction",
+        "structure prediction",
+        "蛋白质结构",
+        "蛋白质设计"
+      ]
+    }
+  ],
+  "channels": [
+    {
+      "id": "arxiv-agent",
+      "type": "arxiv",
+      "topic": "agent",
+      "url": "https://arxiv.org/",
+      "tier": "论文预印本",
+      "match": false,
+      "ai": false,
+      "category": "专题检索",
+      "name": "arXiv · 智能体与开发工具"
+    },
+    {
+      "id": "epmc-imaging",
+      "type": "literature",
+      "topic": "imaging",
+      "url": "https://europepmc.org/",
+      "tier": "一手发布",
+      "match": false,
+      "ai": true,
+      "category": "专题检索",
+      "name": "Europe PMC · 医学影像"
+    },
+    {
+      "id": "arxiv-imaging",
+      "type": "arxiv",
+      "topic": "imaging",
+      "url": "https://arxiv.org/",
+      "tier": "论文预印本",
+      "match": false,
+      "ai": true,
+      "category": "专题检索",
+      "name": "arXiv · 医学影像"
+    },
+    {
+      "id": "epmc-ecg",
+      "type": "literature",
+      "topic": "ecg",
+      "url": "https://europepmc.org/",
+      "tier": "一手发布",
+      "match": false,
+      "ai": true,
+      "category": "专题检索",
+      "name": "Europe PMC · 可穿戴与心电"
+    },
+    {
+      "id": "arxiv-ecg",
+      "type": "arxiv",
+      "topic": "ecg",
+      "url": "https://arxiv.org/",
+      "tier": "论文预印本",
+      "match": false,
+      "ai": true,
+      "category": "专题检索",
+      "name": "arXiv · 可穿戴与心电"
+    },
+    {
+      "id": "trials-ecg",
+      "type": "trials",
+      "topic": "ecg",
+      "url": "https://clinicaltrials.gov/",
+      "tier": "试验登记",
+      "match": false,
+      "ai": true,
+      "category": "专题检索",
+      "name": "ClinicalTrials.gov · 可穿戴与心电"
+    },
+    {
+      "id": "epmc-cell",
+      "type": "literature",
+      "topic": "cell",
+      "url": "https://europepmc.org/",
+      "tier": "一手发布",
+      "match": false,
+      "ai": true,
+      "category": "专题检索",
+      "name": "Europe PMC · 单细胞与空间组学"
+    },
+    {
+      "id": "arxiv-cell",
+      "type": "arxiv",
+      "topic": "cell",
+      "url": "https://arxiv.org/",
+      "tier": "论文预印本",
+      "match": false,
+      "ai": true,
+      "category": "专题检索",
+      "name": "arXiv · 单细胞与空间组学"
+    },
+    {
+      "id": "epmc-trial",
+      "type": "literature",
+      "topic": "trial",
+      "url": "https://europepmc.org/",
+      "tier": "一手发布",
+      "match": false,
+      "ai": true,
+      "category": "专题检索",
+      "name": "Europe PMC · 临床试验与验证"
+    },
+    {
+      "id": "trials-trial",
+      "type": "trials",
+      "topic": "trial",
+      "url": "https://clinicaltrials.gov/",
+      "tier": "试验登记",
+      "match": false,
+      "ai": true,
+      "category": "专题检索",
+      "name": "ClinicalTrials.gov · 临床试验与验证"
+    },
+    {
+      "id": "epmc-protein",
+      "type": "literature",
+      "topic": "protein",
+      "url": "https://europepmc.org/",
+      "tier": "一手发布",
+      "match": false,
+      "ai": true,
+      "category": "专题检索",
+      "name": "Europe PMC · 蛋白质与结构预测"
+    },
+    {
+      "id": "arxiv-protein",
+      "type": "arxiv",
+      "topic": "protein",
+      "url": "https://arxiv.org/",
+      "tier": "论文预印本",
+      "match": false,
+      "ai": true,
+      "category": "专题检索",
+      "name": "arXiv · 蛋白质与结构预测"
+    },
+    {
+      "id": "nature-med",
+      "type": "feed",
+      "topic": "",
+      "url": "https://www.nature.com/nm.rss",
+      "tier": "一手发布",
+      "match": true,
+      "ai": false,
+      "category": "专题订阅",
+      "name": "Nature Medicine"
+    },
+    {
+      "id": "cs-cv",
+      "type": "feed",
+      "topic": "imaging",
+      "url": "https://rss.arxiv.org/rss/cs.CV",
+      "tier": "论文预印本",
+      "match": true,
+      "ai": false,
+      "category": "专题订阅",
+      "name": "arXiv · 计算机视觉"
+    },
+    {
+      "id": "cs-ai",
+      "type": "feed",
+      "topic": "agent",
+      "url": "https://rss.arxiv.org/rss/cs.AI",
+      "tier": "论文预印本",
+      "match": true,
+      "ai": false,
+      "category": "专题订阅",
+      "name": "arXiv · 人工智能"
+    },
+    {
+      "id": "cs-cl",
+      "type": "feed",
+      "topic": "agent",
+      "url": "https://rss.arxiv.org/rss/cs.CL",
+      "tier": "论文预印本",
+      "match": true,
+      "ai": false,
+      "category": "专题订阅",
+      "name": "arXiv · 计算语言学"
+    },
+    {
+      "id": "hf-blog",
+      "type": "feed",
+      "topic": "agent",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "tier": "一手发布",
+      "match": true,
+      "ai": false,
+      "category": "专题订阅",
+      "name": "Hugging Face Blog"
+    },
+    {
+      "id": "ms-research",
+      "type": "feed",
+      "topic": "agent",
+      "url": "https://www.microsoft.com/en-us/research/feed/",
+      "tier": "一手发布",
+      "match": true,
+      "ai": false,
+      "category": "专题订阅",
+      "name": "Microsoft Research Blog"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "01",
+      "name": "科研与制药",
+      "hint": "AI4S · 药物发现",
+      "topics": [
+        "science",
+        "drug"
+      ],
+      "brief": [
+        "epmc-science",
+        "epmc-drug",
+        "arxiv-science"
+      ],
+      "full": [
+        "epmc-science",
+        "epmc-drug",
+        "arxiv-science",
+        "xtalpi",
+        "cde",
+        "nature-mi"
+      ],
+      "example": {
+        "day": "2026-12-24",
+        "source": "ACS Infectious Diseases",
+        "url": "https://doi.org/10.1021/acsinfecdis.6c00655",
+        "title": "Implementing a Molecular Foundation Model for Optimizing Drug Discovery in Neglected Diseases: A Leishmaniasis Case Study.",
+        "reason": "标题含 drug discovery，讨论分子基础模型在药物发现中的应用。"
+      }
+    },
+    {
+      "id": "02",
+      "name": "新模型与产品",
+      "hint": "模型发布 · 官方公告",
+      "topics": [
+        "companies"
+      ],
+      "brief": [
+        "openai",
+        "deepmind",
+        "qwen"
+      ],
+      "full": [
+        "openai",
+        "deepmind",
+        "nvidia",
+        "qwen",
+        "deepseek"
+      ],
+      "example": {
+        "day": "2025-04-29",
+        "source": "Qwen 官方博客",
+        "url": "https://qwenlm.github.io/blog/qwen3/",
+        "title": "通义千问发布 Qwen3",
+        "reason": "来自已选的 Qwen 官方博客，保留版本发布原文。"
+      }
+    },
+    {
+      "id": "03",
+      "name": "智能体与开发",
+      "hint": "工具调用 · 编程助手",
+      "topics": [
+        "agent"
+      ],
+      "brief": [
+        "arxiv-agent",
+        "hf-blog",
+        "ms-research"
+      ],
+      "full": [
+        "arxiv-agent",
+        "cs-ai",
+        "cs-cl",
+        "hf-blog",
+        "ms-research"
+      ],
+      "example": {
+        "day": "2026-12-23",
+        "source": "arXiv",
+        "url": "https://arxiv.org/abs/2612.39727",
+        "title": "A harness for evaluating coding agents that build surrogate models",
+        "reason": "标题含 coding agents，可跟进编程智能体的评估方法。"
+      }
+    },
+    {
+      "id": "04",
+      "name": "医学影像",
+      "hint": "影像组学 · 数字病理",
+      "topics": [
+        "imaging"
+      ],
+      "brief": [
+        "epmc-imaging",
+        "arxiv-imaging"
+      ],
+      "full": [
+        "epmc-imaging",
+        "arxiv-imaging",
+        "nature-med",
+        "cs-cv"
+      ],
+      "example": {
+        "day": "2026-12-24",
+        "source": "Europe PMC",
+        "url": "https://doi.org/10.1186/s41824-026-00349-w",
+        "title": "Radiomics in PSMA-PET imaging for prostate cancer: challenges and future directions toward multimodal artificial intelligence.",
+        "reason": "标题含 radiomics，涉及 PET 影像组学和多模态 AI。"
+      }
+    },
+    {
+      "id": "05",
+      "name": "可穿戴与心电",
+      "hint": "ECG · 智能设备",
+      "topics": [
+        "ecg"
+      ],
+      "brief": [
+        "epmc-ecg",
+        "arxiv-ecg",
+        "trials-ecg"
+      ],
+      "full": [
+        "epmc-ecg",
+        "arxiv-ecg",
+        "trials-ecg",
+        "nature-med"
+      ],
+      "example": {
+        "day": "2026-12-23",
+        "source": "Europe PMC",
+        "url": "https://doi.org/10.1109/jbhi.2026.3767095",
+        "title": "NIML: Noise-Intensity Metric Learning for Self-Supervised ECG Quality Assessment.",
+        "reason": "标题含 ECG，关注自监督学习如何评估心电信号质量。"
+      }
+    },
+    {
+      "id": "06",
+      "name": "单细胞与空间组学",
+      "hint": "单细胞 · 空间转录组",
+      "topics": [
+        "cell"
+      ],
+      "brief": [
+        "epmc-cell",
+        "arxiv-cell"
+      ],
+      "full": [
+        "epmc-cell",
+        "arxiv-cell",
+        "nature-med"
+      ],
+      "example": {
+        "day": "2026-12-23",
+        "source": "Europe PMC",
+        "url": "https://doi.org/10.1093/dnares/dsag024",
+        "title": "GeneSPT: Gene-Conditioned Decoding and Predictable Spatial Program Transfer for Unmeasured Gene Expression Prediction in Spatial Transcriptomics.",
+        "reason": "标题含 spatial transcriptomics，关注空间转录组数据分析。"
+      }
+    },
+    {
+      "id": "07",
+      "name": "临床试验与验证",
+      "hint": "登记更新 · 研究验证",
+      "topics": [
+        "trial"
+      ],
+      "brief": [
+        "trials-trial",
+        "epmc-trial"
+      ],
+      "full": [
+        "epmc-trial",
+        "trials-trial",
+        "nature-med"
+      ],
+      "example": {
+        "day": "2026-12-24",
+        "source": "Europe PMC",
+        "url": "https://doi.org/10.21203/rs.3.rs-12232341/v1",
+        "title": "Invasive breast cancer detection and false-positive recalls with AI-assisted mammography screening",
+        "reason": "标题含 screening。这是一篇筛查研究预印本，试验登记需另查注册号。"
+      }
+    },
+    {
+      "id": "08",
+      "name": "蛋白质与结构预测",
+      "hint": "结构预测 · 功能预测",
+      "topics": [
+        "protein"
+      ],
+      "brief": [
+        "epmc-protein",
+        "arxiv-protein"
+      ],
+      "full": [
+        "epmc-protein",
+        "arxiv-protein"
+      ],
+      "example": {
+        "day": "2026-12-17",
+        "source": "Europe PMC",
+        "url": "https://doi.org/10.1038/s41594-026-01943-z",
+        "title": "Multimodal large language model enables protein function prediction.",
+        "reason": "标题含 protein function prediction，关注蛋白质功能预测。"
+      }
+    }
+  ]
+}

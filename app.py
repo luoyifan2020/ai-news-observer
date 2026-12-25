@@ -27,6 +27,9 @@ DEMO_DB = ROOT / 'data' / 'demo.sqlite3'
 ASSETS = {'/': ('index.html', 'text/html'), '/index.html': ('index.html', 'text/html'),
           '/app.js': ('app.js', 'text/javascript'), '/relation-graph.js': ('relation-graph.js', 'text/javascript'),
           '/subscriptions.js': ('subscriptions.js', 'text/javascript'),
+          '/templates.css': ('templates.css', 'text/css'),
+          '/sample.html': ('sample.html', 'text/html'),
+          '/status.js': ('status.js', 'text/javascript'),
           '/watch.js': ('watch.js', 'text/javascript'),
           '/styles.css': ('styles.css', 'text/css')}
 
@@ -86,11 +89,22 @@ def save_draft(db, item, data):
                (item['id'], body, state, stamp()))
 
 
+def recent_runs(db, limit):
+    records = [dict(row) for row in db.execute('SELECT * FROM runs ORDER BY id DESC LIMIT ?', (limit,))]
+    cutoff = run_cutoff()
+    for item in records:
+        if item['status'] == '运行中' and item['started_at'] < cutoff:
+            item['status'] = '中断'
+        item['result'] = json.loads(item['result']) if item['result'] else None
+    return records
+
+
 class NewsServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = not hasattr(socket, 'SO_EXCLUSIVEADDRUSE')
 
-    def __init__(self, port, library):
+    def __init__(self, port, library, demo=False):
+        self.demo = demo
         self.library = library
         self.workflow = Workflow(library)
         super().__init__(('127.0.0.1', port), Handler)
@@ -184,7 +198,13 @@ class Handler(BaseHTTPRequestHandler):
         library = self.server.library
         with library.connect() as db:
             if route == '/api/overview':
-                return {**library.overview(db), 'watched_topics': [t['name'] for t in watch.profile(library, db)['topics'] if t['enabled']]}
+                config = watch.profile(library, db)
+                first = watch.needs_setup(library, db, config)
+                return {**library.overview(db), 'demo': self.server.demo, 'first': first,
+                        'runs': recent_runs(db, 1), 'active': [] if first else [c['id'] for c in watch.plan(config)],
+                        'watched_topics': [] if first else [t['name'] for t in config['topics'] if t['enabled']]}
+            if route == '/api/status':
+                return {'demo': self.server.demo, 'runs': recent_runs(db, 1)}
             if route == '/api/news':
                 keys = ('q', 'topic', 'tier', 'channel', 'verification', 'origin', 'start', 'end', 'basis', 'term', 'order', 'lang')
                 return library.find_news(db, **{k: query[k] for k in keys if k in query},
@@ -228,14 +248,13 @@ class Handler(BaseHTTPRequestHandler):
                 return report
             if route == '/api/sources':
                 config = watch.profile(library, db)
-                runs = [dict(row) for row in db.execute('SELECT * FROM runs ORDER BY id DESC LIMIT 10')]
-                cutoff = run_cutoff()
-                for item in runs:
-                    if item['status'] == '运行中' and item['started_at'] < cutoff:
-                        item['status'] = '中断'
-                    item['result'] = json.loads(item['result']) if item['result'] else None
+                if watch.needs_setup(library, db, config):
+                    for channel in config['channels']:
+                        channel['enabled'] = False
+                runs = recent_runs(db, 10)
                 references, history_review = watch.historical_directory(db)
                 return {'sources': references, 'history_review': history_review,
+                        'bundles': watch.bundle_index(library, db, config), 'demo': self.server.demo,
                         'profile': config, 'active': [c['id'] for c in watch.plan(config)], 'runs': runs,
                         'templates': [*watch.DEFAULT_CHANNELS, *watch.DEFAULTS['subscriptions'], *watch.DEFAULTS['bookmarks']],
                         'types': watch.API_SOURCES, 'sites': SITE_SOURCES, 'tiers': watch.TIERS,
@@ -250,9 +269,15 @@ class Handler(BaseHTTPRequestHandler):
         library = self.server.library
         if route == '/api/collect':
             with library.connect() as db:
-                if not any(watch.plan(watch.profile(library, db))):
+                config = watch.profile(library, db)
+                if watch.needs_setup(library, db, config):
+                    raise ValueError('请先应用模板或保存个人订阅。')
+                if not any(watch.plan(config)):
                     raise ValueError('请先启用至少一个可采集信源。')
-            return self.server.workflow.start(days=bounded_int(data.get('days', 7), 1, 30))
+            retry = data.get('retry_failed', False)
+            if not isinstance(retry, bool):
+                raise ValueError('重试选项应为布尔值。')
+            return self.server.workflow.start(days=bounded_int(data.get('days', 7), 1, 30), retry_failed=retry)
         if route == '/api/feed-check':
             site = data.get('site')
             try:
@@ -266,6 +291,9 @@ class Handler(BaseHTTPRequestHandler):
         if route == '/api/manual':
             return save_manual(library, data)
         with library.connect() as db:
+            if route == '/api/bundle':
+                db.execute('BEGIN IMMEDIATE')
+                return watch.change_bundle(library, db, data)
             if route == '/api/graph/refresh':
                 db.execute('BEGIN IMMEDIATE')
                 return library.rebuild_graph(db)
@@ -297,6 +325,8 @@ class Handler(BaseHTTPRequestHandler):
                 at, enabled = data.get('time'), data.get('enabled')
                 if not isinstance(enabled, bool) or not isinstance(at, str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', at):
                     raise ValueError('请选择有效的北京时间。')
+                if enabled and watch.needs_setup(library, db, watch.profile(library, db)):
+                    raise ValueError('开启定时采集前，请先应用模板或保存个人订阅。')
                 config = {'enabled': enabled, 'time': at}
                 library.set_setting(db, 'schedule', config)
                 return config
@@ -368,24 +398,26 @@ def main():
         if not db.execute('SELECT 1 FROM reports WHERE day=?', (today(),)).fetchone():
             make_report(library, db, today())
     try:
-        server = NewsServer(args.port, library)
+        server = NewsServer(args.port, library, demo=args.demo)
     except OSError as err:
         if err.errno != errno.EADDRINUSE and getattr(err, 'winerror', None) != 10048:
             raise
         print(f'端口 {args.port} 已被占用。如果看板已启动，请打开 http://127.0.0.1:{args.port}。',
               file=sys.stderr)
         next_port = 8767 if args.port == 8766 else 8766
-        print(f'若端口被其他程序使用，请在工具目录执行 .\\Start-AINews.cmd --port {next_port}',
+        print(f'若端口被占用，在原启动命令后加 --port {next_port}',
               file=sys.stderr)
         return 1
     stop = threading.Event()
     with server:
         if not args.no_scheduler:
             threading.Thread(target=server.workflow.run_schedule, args=(stop,), daemon=True).start()
-        print(f'AI 资讯看板已启动 http://127.0.0.1:{server.server_port}', flush=True)
+        with library.connect() as db:
+            first = watch.needs_setup(library, db, watch.profile(library, db))
+        page = 'sources' if first and not args.demo else 'overview'
+        print(f'AI 资讯看板已启动 http://127.0.0.1:{server.server_port}/#{page}', flush=True)
         if args.open_browser:
             import webbrowser
-            page = 'overview' if args.demo else 'help'
             threading.Thread(target=webbrowser.open, args=(f'http://127.0.0.1:{server.server_port}/#{page}',), daemon=True).start()
         try:
             server.serve_forever()

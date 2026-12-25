@@ -7,21 +7,160 @@ const subscriptionPresets = [
   {name:'全部方向', detail:'启用所有领域与信源'},
 ];
 
-function quickSubscriptions({profile}) {
+function bundlePicker({items, first, applied}) {
+  const current = items.find(b => b.id === applied?.id);
+  return `<section id="bundle-picker" class="panel bundle-picker" aria-labelledby="bundle-title">
+    <div class="section-heading">
+      <h2 id="bundle-title">想追什么？</h2>
+      ${current ? `<div class="watch-actions"><span class="bundle-active">最近应用 · ${esc(current.name)}</span>
+        <button type="button" class="button button-subtle" data-bundle-undo>撤回上次应用</button></div>`
+        : '<span class="subtle">8 组内置模板 · 可自由组合</span>'}
+    </div>
+    <div class="bundle-grid" role="group" aria-label="选择关注方向">
+      ${items.map(b => `<button type="button" data-bundle="${esc(b.id)}" aria-pressed="${b.id === (current?.id || '01')}">
+        <strong>${esc(b.name)}</strong><small>${esc(b.hint)}</small></button>`).join('')}
+    </div>
+    <div class="bundle-split">
+      <div>
+        <h3>用来做什么？</h3>
+        <div class="segments" role="group" aria-label="用途">
+          <button type="button" data-purpose="brief">每日速览</button>
+          <button type="button" data-purpose="full">专题跟踪</button>
+        </div>
+        <div class="bundle-proposal" aria-live="polite"></div>
+      </div>
+      <div class="bundle-example"></div>
+    </div>
+    <div class="bundle-footer">
+      ${first ? '' : `<div class="segments" role="group" aria-label="应用方式">
+        <button type="button" data-mode="merge">合并</button>
+        <button type="button" data-mode="replace">替换</button>
+      </div>`}
+      <div class="bundle-changes" aria-live="polite"></div>
+      <button type="button" class="button button-subtle" data-bundle-cancel hidden>取消预览</button>
+      <button type="button" class="button button-primary" data-bundle-apply disabled>应用模板</button>
+    </div>
+    <p class="bundle-warning" role="status" hidden>请先保存或撤销下方的手动修改，再使用模板。</p>
+  </section>`;
+}
+
+function bindBundles(profile, bundles, collect) {
+  const picker = screen.querySelector('#bundle-picker');
+  const {first, applied, items} = bundles;
+  const choice = {id:applied?.id || '01', purpose:applied?.purpose || 'brief',
+    mode:first ? 'replace' : 'merge', revision:profile.revision};
+  const proposal = picker.querySelector('.bundle-proposal');
+  const changes = picker.querySelector('.bundle-changes');
+  const apply = picker.querySelector('[data-bundle-apply]');
+  const undo = picker.querySelector('[data-bundle-undo]');
+  const cancel = picker.querySelector('[data-bundle-cancel]');
+  const initialChoice = {...choice};
+  const initiallyDisabled = collect.disabled || first;
+  const label = collect.textContent;
+  let request = 0, busy = false, pending = false, dirty = false, valid = false, picked = false;
+
+  function lock(value = dirty) {
+    dirty = value;
+    picker.querySelector('.bundle-warning').hidden = !dirty;
+    for (const b of picker.querySelectorAll('button')) b.disabled = dirty || busy;
+    apply.disabled = dirty || busy || pending || !valid;
+    const needsApply = picked && !dirty && (pending || valid);
+    picker.dataset.subDirty = String(needsApply);
+    cancel.hidden = first || !picked;
+    collect.disabled = initiallyDisabled || dirty || busy || needsApply;
+    collect.textContent = needsApply && !initiallyDisabled ? '请先应用订阅' : label;
+    const retry = screen.querySelector('[data-action=retry-failed]');
+    if (retry) retry.disabled = dirty || busy || needsApply;
+  }
+
+  async function preview() {
+    const ticket = ++request;
+    const item = items.find(b => b.id === choice.id);
+    const sample = item.example;
+    for (const b of picker.querySelectorAll('[data-bundle], [data-purpose], [data-mode]')) {
+      const selected = b.dataset.bundle === choice.id || b.dataset.purpose === choice.purpose || b.dataset.mode === choice.mode;
+      b.setAttribute('aria-pressed', selected);
+    }
+    picker.querySelector('.bundle-example').innerHTML = `
+      <div><strong>历史样例</strong><span>${esc(sample.day)} · ${esc(sample.source)}</span></div>
+      ${external(sample.url, sample.title)}<p>${esc(sample.reason)}</p>`;
+    pending = true;
+    lock();
+    changes.textContent = '预览中…';
+    proposal.textContent = '';
+    try {
+      const result = await api('/api/bundle', {...choice, action:'preview'});
+      if (ticket !== request || !picker.isConnected) return;
+      const {selected, before, after, added, paused} = result;
+      proposal.innerHTML = `<strong>${choice.purpose === 'brief' ? '精选' : '本组共'} ${selected.length} 个通道</strong>
+        <p>${selected.map(esc).join('、')}</p>`;
+      const list = (label, rows) => rows.length ? `<p>${label} · ${rows.map(esc).join('、')}</p>` : '';
+      const desc = first ? '应用模板后，可在下方自定义筛选词。'
+        : '保留筛选词、书签和已收录的资讯。';
+      const info = first ? `将启用 ${after} 个通道` : `${before} → ${after} 个通道 · 新开 ${added.length} · 暂停 ${paused.length}`;
+      changes.innerHTML = !first && (added.length || paused.length)
+        ? `<details><summary>${info}</summary>${list('新开', added)}${list('暂停', paused)}</details>`
+        : `<strong>${info}</strong>`;
+      changes.innerHTML += `<small>${desc}</small>`;
+      valid = first || Boolean(added.length || paused.length);
+      apply.textContent = !valid ? '已启用' : first ? '应用模板' : choice.mode === 'replace' ? '替换订阅' : '合并订阅';
+    } catch (err) {
+      if (ticket !== request || !picker.isConnected) return;
+      valid = false;
+      changes.textContent = err.message;
+    } finally {
+      if (ticket === request) { pending = false; lock(); }
+    }
+  }
+
+  async function commit(action) {
+    if (watchState.saving || dirty || busy) return;
+    watchState.saving = busy = true;
+    lock();
+    try {
+      await api('/api/bundle', {...choice, action});
+      toast(action === 'undo' ? '已恢复上次应用前的订阅。' : '订阅已保存，点击「开始采集」获取资讯。');
+      if (state.view === 'sources') await render();
+    } catch (err) { watchError(err); }
+    finally { watchState.saving = busy = false; lock(); }
+  }
+  picker.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    if (button === apply) return commit('apply');
+    if (button === undo) return commit('undo');
+    if (button === cancel) {
+      picked = false;
+      Object.assign(choice, initialChoice);
+      return preview();
+    }
+    picked = true;
+    if (button.dataset.bundle) choice.id = button.dataset.bundle;
+    if (button.dataset.purpose) choice.purpose = button.dataset.purpose;
+    if (button.dataset.mode) choice.mode = button.dataset.mode;
+    preview();
+  });
+  preview();
+  return lock;
+}
+
+function quickSubscriptions({profile, bundles}) {
   const choices = (rows, key) => rows.map(row => `<label class="sub-choice">
     <input type="checkbox" name="${key}" value="${esc(row.id)}" ${row.enabled ? 'checked' : ''}>${esc(row.name)}</label>`).join('');
   const sources = profile.channels.filter(c => c.type !== 'bookmark');
   const presets = subscriptionPresets.map((p,i) => `<button type="button" class="sub-preset" data-preset="${i}">
     <strong>${p.name}</strong><small>${p.detail}</small></button>`).join('');
-  return `<form id="watch-quick-form" class="panel pad">
-    <div class="section-heading"><h2>想跟进哪些动态？</h2>
+  return `${bundlePicker(bundles)}
+    <details class="panel bundle-manual"><summary>自定义信源与筛选词 · 导入或导出订阅</summary>
+    <form id="watch-quick-form" class="pad">
+    <div class="section-heading"><h2>手动调整订阅</h2>
       <div class="watch-actions">
         <button type="button" class="button button-outline" data-watch="export">导出订阅</button>
         <button type="button" class="button button-outline" data-watch="import">导入订阅</button>
         <input type="file" accept=".json,application/json" hidden id="subscriptions-file">
       </div></div>
     <div class="sub-presets">${presets}</div>
-    <p class="subtle">方案会重新勾选领域和信源，保留下面的筛选词。保存后生效。</p>
+    <p class="subtle">以上快捷选项会重新勾选领域和信源。手动保存后，上一次模板的撤回入口会关闭。</p>
     <fieldset><legend>关注领域</legend><div class="watch-actions">${choices(profile.topics,'topic') || '请先在「关注领域」添加领域。'}</div></fieldset>
     <fieldset><legend>采集信源</legend>
       <div class="watch-actions">${choices(sources,'channel')}</div>
@@ -35,16 +174,18 @@ function quickSubscriptions({profile}) {
     <div class="sub-footer"><output aria-live="polite"></output><div class="watch-actions">
       <button type="reset" class="button button-outline">撤销修改</button>
       <button type="submit" class="button button-primary">保存订阅</button></div></div>
-    </form>`;
+    </form></details>`;
 }
 
 function bindSubscriptions(profile) {
   const form = document.querySelector('#watch-quick-form');
+  const bundles = watchState.data.bundles;
+  const collect = screen.querySelector('[data-action=collect]');
+  const lockPicker = bindBundles(profile, bundles, collect);
   const topics = [...form.querySelectorAll('[name=topic]')];
   const channels = [...form.querySelectorAll('[name=channel]')];
   const sources = new Map(profile.channels.map(c => [c.id,c]));
-  const collect = screen.querySelector('[data-action=collect]');
-  const wasDisabled = collect.disabled;
+
   function preview() {
     const enabled = new Set(topics.filter(t => t.checked).map(t => t.value));
     const domains = profile.topics.filter(t => enabled.has(t.id));
@@ -61,8 +202,10 @@ function bindSubscriptions(profile) {
     form.querySelector('output').textContent = `${enabled.size} 个领域 · ${count} 个通道${dirty ? ' · 尚未保存' : ''}${count ? '' : ' · 暂停采集'}`;
     screen.querySelector('.titlebar p').textContent = dirty
       ? `${count} 个通道 · ${enabled.size} 个领域 · 保存后生效`
+      : bundles.first ? '选择方向和用途，应用模板后开始采集。'
       : `${count} 个通道已就绪 · ${enabled.size} 个领域已启用`;
-    collect.disabled = wasDisabled || dirty;
+    form.dataset.subDirty = String(dirty);
+    lockPicker(dirty);
     form.querySelector('[data-watch=export]').disabled = dirty;
     form.querySelector('[data-watch=import]').disabled = dirty;
     form.querySelector('[type=reset]').disabled = !dirty;

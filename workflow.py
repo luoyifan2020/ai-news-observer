@@ -76,6 +76,11 @@ def report_markdown(report):
             lines.append('本地库在该日期无对应记录。')
         for r in rows:
             lines.append(f'- **{r["headline"]}** · {r["event_day"] or "发生日未知"} · {r["verification"]} · {r["source_label"]}')
+            metadata = [r.get('tier'), r.get('version'), r.get('identifier')]
+            if r.get('matched_words'):
+                metadata.append('命中 ' + '、'.join(r['matched_words']))
+            if any(metadata):
+                lines.append('  - ' + ' · '.join(filter(None, metadata)))
             if r['url']:
                 link_label = '新闻索引' if r['evidence'] == 'Google 新闻索引' else '原文'
                 lines.append(f'  - {link_label} <{r["url"]}> · {r["evidence"]}')
@@ -232,7 +237,7 @@ class Workflow:
     def __init__(self, library):
         self.library = library
 
-    def claim(self, kind):
+    def claim(self, kind, retry=None):
         with self.library.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             recent = run_cutoff()
@@ -240,6 +245,17 @@ class Workflow:
             if active:
                 return active['id'], False
             db.execute("UPDATE runs SET status='中断',completed_at=? WHERE status='运行中'", (stamp(),))
+            if retry is not None:
+                last = db.execute('SELECT id,result FROM runs ORDER BY id DESC LIMIT 1').fetchone()
+                result = json.loads(last['result']) if last and last['result'] else {}
+                failures = {c['id'] for c in result.get('channels', []) if c.get('error')}
+                if not failures or not result.get('start') or not result.get('end'):
+                    raise ValueError('上一次采集没有可重试的失败通道。')
+                enabled = {c['id'] for c in watch.plan(watch.profile(self.library, db))}
+                if not failures.intersection(enabled):
+                    raise ValueError('失败的通道已停用或删除，请重新采集。')
+                retry.update(id=last['id'], ids=failures.intersection(enabled),
+                             start=iso_day(result['start']), end=iso_day(result['end']))
             if kind == '定时':
                 existing = db.execute("SELECT id FROM runs WHERE kind='定时' AND substr(started_at,1,10)=?",
                                       (today(),)).fetchone()
@@ -248,10 +264,10 @@ class Workflow:
             return db.execute('INSERT INTO runs(kind,status,started_at) VALUES (?,?,?)',
                               (kind, '运行中', stamp())).lastrowid, True
 
-    def execute(self, run_id, days):
+    def execute(self, run_id, days, retry=None):
         try:
-            result = collect(self.library, days=days)
-            if result['errors'] == len(result['channels']):
+            result = collect(self.library, days=days, retry=retry)
+            if result['errors'] == len(result['channels']) and not any(c['hits'] for c in result['channels']):
                 state = '失败'
             else:
                 state = '部分完成' if result['errors'] else '完成'
@@ -269,10 +285,11 @@ class Workflow:
                        (state, stamp(), json.dumps(result, ensure_ascii=False), run_id))
         return {'id': run_id, 'status': state, **result}
 
-    def start(self, kind='手动', days=7):
-        run_id, created = self.claim(kind)
+    def start(self, kind='手动', days=7, *, retry_failed=False):
+        retry = {} if retry_failed else None
+        run_id, created = self.claim('重试' if retry_failed else kind, retry)
         if created:
-            threading.Thread(target=self.execute, args=(run_id, days), daemon=True).start()
+            threading.Thread(target=self.execute, args=(run_id, days, retry), daemon=True).start()
         return {'id': run_id, 'started': created}
 
     def run_schedule(self, stop):
@@ -282,7 +299,8 @@ class Workflow:
                     schedule = schedule_config(self.library, db)
                     ready = schedule['enabled'] and now().strftime('%H:%M') >= schedule['time']
                     if ready:
-                        ready = any(watch.plan(watch.profile(self.library, db)))
+                        config = watch.profile(self.library, db)
+                        ready = not watch.needs_setup(self.library, db, config) and any(watch.plan(config))
                 if ready:
                     self.start('定时')
             except (OSError, ValueError, sqlite3.OperationalError):

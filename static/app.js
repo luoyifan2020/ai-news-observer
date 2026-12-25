@@ -95,6 +95,8 @@ function newsRow(row, {basis = 'event', index = null} = {}) {
         ${row.follow_up ? `<span>跟踪 ${esc(row.follow_up)}</span>` : ''}
         ${row.event_members > 1 ? `<span title="在详情查看同一事件的报道">${num(row.event_members)} 条报道</span>` : ''}
         ${['草稿','已审核','已发布','待写'].includes(row.publish_status) ? `<span>${esc(row.publish_status)}</span>` : ''}
+        ${row.matched_words?.length ? `<span>命中 ${esc(row.matched_words.slice(0,3).join('、'))}</span>` : ''}
+        ${row.version ? `<span>${esc(row.version)}</span>` : ''}
         ${row.title_lang === 'original' ? '<span>外文原题</span>' : ''}</div></td>
     <td class="record-source"><span>${esc(row.source_label || row.source || '来源待补')}</span><small>${esc(row.tier)}</small></td>
     <td class="record-status">${verificationBadge(row.verification)}</td><td class="record-evidence">${link}</td>
@@ -187,11 +189,12 @@ async function overviewView(version) {
     grouped:state.eventView?'1':'', offset:state.offset, limit:pageSize})}`);
   if (version !== state.version) return;
   state.overview = o;
+  if (o.runs[0]?.status === '运行中') followRun(version);
   const description = o.watched_topics.map(name => topicLabels[name] || name).join('、');
   if (!o.total) {
-    screen.innerHTML = heading('资讯总览', description) + `<section class="panel pad"><h2>开始建立你的资讯库</h2>
-      <p class="subtle watch-intro">选择关注领域和信源，采集第一批资讯。</p><div class="watch-actions">
-      <button class="button button-primary" data-watch="tab" data-tab="quick">快速订阅</button><button class="button button-outline" data-view="help">使用帮助</button></div></section>`;
+    screen.innerHTML = heading('资讯总览', description) + latestRun(o) + `<section class="panel pad"><h2>开始建立你的资讯库</h2>
+      <p class="subtle watch-intro">从 8 组模板里选一个，或先浏览历史样例。</p><div class="watch-actions">
+      <button class="button button-primary" data-watch="tab" data-tab="quick">快速订阅</button><a class="button button-outline" href="/sample.html" target="_blank" rel="noopener">样例日报 ↗</a><button class="button button-outline" data-view="help">使用帮助</button></div></section>`;
     return;
   }
   const firstHand = o.total ? Math.round(o.verified / o.total * 100) : 0;
@@ -203,7 +206,7 @@ async function overviewView(version) {
   const views = `<div class="segments" aria-label="资讯流展示方式">
     <button data-news-view="events" aria-pressed="${state.eventView}">按事件</button>
     <button data-news-view="records" aria-pressed="${!state.eventView}">按报道</button></div>`;
-  screen.innerHTML = heading('资讯总览', description, headerActions) +
+  screen.innerHTML = heading('资讯总览', description, headerActions) + latestRun(o) +
     `<section class="metrics" aria-label="资讯指标">
       ${metric('今日发生', num(o.happened),'')}
       ${metric('今日收录', num(o.added),'含历史补录')}
@@ -417,9 +420,7 @@ function runInfo(run) {
   return `<details ${run.status === '运行中' ? 'open' : ''}><summary><strong>${esc(run.status)}</strong> · ${esc(run.kind)} · ${esc(run.started_at.replace('T',' ').slice(0,16))} · ${esc(text)}</summary>
     ${result.error || result.report_error ? `<p class="error">${esc(result.error || result.report_error)}</p>` : ''}
     ${result.note ? `<p class="subtle">${esc(result.note)}</p>` : ''}
-    ${(result.channels || []).map(c => `<div class="run-entry"><div><strong>${esc(c.name)} · ${esc(c.topic)}</strong>
-      <p class="${c.error ? 'error' : 'subtle'}">${esc(c.error || `${num(c.hits)} 条命中 · ${num(c.added)} 条新增 · 订阅过滤 ${num(c.filtered)} 条`)}</p>
-      ${c.note ? `<p class="subtle">${esc(c.note)}</p>` : ''}</div></div>`).join('')}</details>`;
+    ${channelRows(result)}</details>`;
 }
 
 async function render() {
@@ -479,14 +480,14 @@ function buildDetail(item) {
   const related = item.event_sources?.length > 1 ? `<section class="detail-section"><h3>同一事件 · ${num(item.event_sources.length)} 条报道</h3>
     <div class="event-sources">${item.event_sources.map(row => `<div class="event-source"><div>
       ${row.id === item.id ? `<strong>${esc(row.source_label)}</strong>` : `<button class="news-title" type="button" data-news="${esc(row.id)}">${esc(row.source_label)}</button>`}
-      <small class="subtle">${esc(row.event_day || '发生日未知')} · ${esc(row.headline)}</small></div>
+      <small class="subtle">${esc(row.event_day || '发生日未知')} · ${esc(row.headline)}</small>${provenance(row)}</div>
       <div class="pill-list">${row.primary_link ? '<span class="chip chip-green">一手链接</span>' : ''}
       ${external(row.url,evidenceLinkLabel(row,row.primary_link?'打开原文':'查看报道'),'record-link') || external(row.source_url,'查看来源','record-link')}</div></div>`).join('')}</div></section>` : '';
   detailDialog.innerHTML = `<div class="dialog-body record-dialog"><div class="dialog-header"><h2>${esc(heading)}</h2>
     <button type="button" class="icon-button" data-action="close-dialog" aria-label="关闭">×</button></div>
     <div class="news-meta"><span>${esc(item.event_day || '发生日未知')}</span><span>${esc(source)}</span>
       <span>${esc(item.topic_label || item.topic)}</span>${verificationBadge(item.verification)}</div>${inBrief}
-    <section class="detail-section"><h3>来源证据</h3><div class="pill-list">${links || sourceLink || '<p class="subtle">原文链接待补</p>'}
+    <section class="detail-section"><h3>来源证据</h3>${provenance(item)}<div class="pill-list">${links || sourceLink || '<p class="subtle">原文链接待补</p>'}
       ${item.evidence && (item.evidence.includes('摘要') || item.evidence === 'Google 新闻索引')
         ? `<span class="subtle">${esc(item.evidence)}</span>` : ''}</div>
       <div class="pill-list">${item.terms.map(t => `<button class="chip ${t.layer === 'skill' ? 'chip-skill' : ''}" data-term="${esc(t.id)}" title="${esc(t.category)}">${esc(t.name)} →</button>`).join('')}
@@ -623,12 +624,12 @@ document.addEventListener('click', async event => {
       state.offset = 0;
       searchBox.value = '';
       await render();
-    } else if (data.action === 'collect') {
+    } else if (data.action === 'collect' || data.action === 'retry-failed') {
       button.disabled = true;
       try {
-        const result = await api('/api/collect',{days:Number(watchState.days)});
+        const result = await api('/api/collect',{days:Number(watchState.days), retry_failed:data.action === 'retry-failed'});
         toast(result.started ? '采集已启动。' : '已有采集任务正在运行。');
-        watchState.tab = 'runs';
+        window.scrollTo(0,0);
         await render();
       } finally { button.disabled = false; }
     } else if (data.action === 'draft') {
@@ -749,4 +750,13 @@ document.addEventListener('keydown', event => {
   }
 });
 window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+api('/api/status').then(({demo}) => {
+  if (demo) {
+    document.querySelector('#db-name').textContent = '离线示例库 · 1.1.0';
+    const banner = document.createElement('div');
+    banner.className = 'demo-banner';
+    banner.textContent = '演示库 · 内置 2023–2025 年历史样例，独立于正式库。';
+    document.querySelector('.topbar').after(banner);
+  }
+}).catch(() => {});
 go(location.hash.slice(1) || 'overview');
